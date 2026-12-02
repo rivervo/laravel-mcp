@@ -11,7 +11,7 @@ use laravel::config::Section;
 /// use laravel_mcp::McpConfig;
 ///
 /// laravel::Application::configure().with_config(|config, _| {
-///     config.section_mut::<McpConfig>().allowed_origins = vec!["https://claude.ai".into()];
+///     config.section_mut::<McpConfig>().allowed_origins = vec!["https://app.example.com".into()];
 /// });
 /// ```
 #[derive(Debug, Clone, PartialEq, Eq, Section)]
