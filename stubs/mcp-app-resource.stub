@@ -1,0 +1,23 @@
+use laravel::view::data;
+use laravel_mcp::ui::AppMeta;
+use laravel_mcp::{Reply, Request, Resource, Response};
+
+pub struct {{ class }};
+
+impl Resource for {{ class }} {
+    fn description(&self) -> String {
+        "A description of what this app resource does.".into()
+    }
+
+    fn app(&self) -> Option<AppMeta> {
+        Some(AppMeta::new())
+    }
+
+    /// Handle the app resource request.
+    async fn handle(&self, request: Request) -> laravel::Result<Reply> {
+        let _ = request;
+        let title = self.title();
+
+        Ok(Response::view("{{ view }}", data! { title })?.into())
+    }
+}

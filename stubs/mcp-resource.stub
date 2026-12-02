@@ -1,0 +1,16 @@
+use laravel_mcp::{Reply, Request, Resource, Response};
+
+pub struct {{ class }};
+
+impl Resource for {{ class }} {
+    fn description(&self) -> String {
+        "A description of what this resource contains.".into()
+    }
+
+    /// Handle the resource request.
+    async fn handle(&self, request: Request) -> laravel::Result<Reply> {
+        let _ = request;
+
+        Ok(Response::text("The resource content.").into())
+    }
+}

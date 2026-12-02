@@ -1,0 +1,9 @@
+use laravel_mcp::Skill;
+
+pub struct {{ class }};
+
+impl Skill for {{ class }} {
+    fn path(&self) -> String {
+        "{{ path }}".into()
+    }
+}

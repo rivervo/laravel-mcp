@@ -1,0 +1,29 @@
+use laravel_mcp::server::{Prompts, Resources, Server, Tools};
+
+pub struct {{ class }};
+
+impl Server for {{ class }} {
+    fn name(&self) -> String {
+        "{{ serverDisplayName }}".into()
+    }
+
+    fn version(&self) -> String {
+        "0.0.1".into()
+    }
+
+    fn instructions(&self) -> String {
+        "Instructions describing how to use the server and its features.".into()
+    }
+
+    fn tools(&self, tools: &mut Tools) {
+        let _ = tools;
+    }
+
+    fn resources(&self, resources: &mut Resources) {
+        let _ = resources;
+    }
+
+    fn prompts(&self, prompts: &mut Prompts) {
+        let _ = prompts;
+    }
+}
