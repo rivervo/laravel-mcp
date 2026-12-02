@@ -195,6 +195,64 @@ async fn it_reports_the_weather(_app: Application) {
 
 Also `prompt`, `resource`, `completion`, `with_client_capabilities`, and the assertions `assert_has_errors`, `assert_not_registered`, `assert_sent_notification`, `assert_sent_progress`, `assert_error_code`, the `assert_*structured_content*` family, `assert_authenticated_as`, and completion assertions.
 
+## Client
+
+Connect to other MCP servers and use their tools, prompts, and resources: `laravel_mcp::client`.
+
+```rust,ignore
+use laravel_mcp::client::Client;
+
+// A server behind a URL, over streamable HTTP.
+let github = Client::web("https://api.githubcopilot.com/mcp/")
+    .with_token("secret")
+    .with_headers([("X-MCP-Readonly", "true")]);
+
+for (name, tool) in github.tools(None, None).await? {
+    println!("{name}: {}", tool.description.clone().unwrap_or_default());
+}
+
+// A server run as a subprocess, over stdio.
+let playwright = Client::local("npx", ["-y", "@playwright/mcp@latest", "--headless"], [("CI", "1")]);
+let result = playwright.call_tool("browser_navigate", serde_json::Map::new()).await?;
+println!("{}", result.text());
+```
+
+The client negotiates like v1.3.0: it probes `server/discover` and falls back to the `initialize` handshake for older servers, or uses the version you pin with `with_protocol_version`. It answers server pings, follows no redirects, renews an expired session, and retries a tool call once when its mirrored headers changed. `with_cache` caches cacheable results for as long as the server's `ttlMs` says; `only_tools` and `except_tools` (with `*`) choose the tools it offers; `with_timeout` sets how long it waits.
+
+Named clients come from `McpConfig::clients` (`mcp.clients`) or `register_client`, and are built once:
+
+```rust,ignore
+use laravel_mcp::client::ClientConfig;
+
+laravel::Application::configure()
+    .with_config(|config, env| {
+        let mcp = config.section_mut::<laravel_mcp::McpConfig>();
+        mcp.clients.insert("linear".into(), ClientConfig::web("https://mcp.linear.app/mcp").token(env.get("MCP_LINEAR_TOKEN").unwrap_or_default()));
+        mcp.clients.insert("playwright".into(), ClientConfig::local("npx", ["-y", "@playwright/mcp@latest", "--headless"]));
+    })
+    .with_providers(|providers| {
+        providers.add(McpServiceProvider::new().routes(|mcp| {
+            mcp.register_client("weather", || laravel_mcp::client::Client::web("https://weather.example.com/mcp"));
+        }));
+    });
+
+let linear = laravel_mcp::client::client("linear").await?;
+let tools = linear.client().tools(None, None).await?;
+```
+
+### OAuth
+
+A web client `with_oauth` gets its tokens from the server's authorization server: discovery of the protected resource and authorization server metadata (refusing insecure, internal, and mismatched endpoints), the client ID metadata document or dynamic client registration, PKCE with S256, and the `client_credentials`, `authorization_code`, and `refresh_token` grants. `oauth_routes_for` registers the routes of the authorization code flow for a named client:
+
+```rust,ignore
+mcp.oauth_routes_for("linear", |callback| async move {
+    // Store callback.token for the user, then send them on.
+    Ok(None)
+});
+```
+
+`GET /mcp/linear/connect` sends the user to the authorization server, `GET /mcp/oauth/linear/callback` exchanges the code and calls your handler, and `GET /mcp/oauth/linear/client-metadata.json` serves the client ID metadata document. A request that needs a token fails with `ClientError::AuthorizationRequired`, whose `query()` holds the `resource_metadata` and `scope` to pass to the connect route.
+
 ## Differences from PHP
 
 - Attributes (`#[Name]`, `#[Description]`, `#[Uri]`, `#[MimeType]`, `#[Icon]`, `#[Cacheable]`, `#[IsReadOnly]`, `#[AppMeta]`, `#[RendersApp]`, …) are trait methods. Annotation kinds are checked at compile time (`ToolAnnotations` vs `ResourceAnnotations`) instead of at runtime.
@@ -206,12 +264,13 @@ Also `prompt`, `resource`, `completion`, `with_client_capabilities`, and the ass
 - A streamed handler that fails partway (prompts/resources) sends a JSON-RPC error event; PHP throws out of the stream.
 - Skills frontmatter keeps YAML timestamps as written (PHP normalizes date-times to ATOM).
 - `Type::keyword` / `Type::mcp_header` exist because Rust tools can't override `toArray()` to add `x-mcp-header`.
+- The client: PHP's `Client` and `WebClient` subclass are a `Client` and a `WebClient` that dereferences to it; named clients are an `AnyClient`. `Client::recipe()` and `Client::from_recipe()` are `__serialize()` and `__unserialize()`. The response cache's keys hash JSON instead of PHP's `serialize()`. Clients aren't disconnected when the application terminates (Laravel Rust has no terminating callback); call `ClientManager::disconnect_all()`. The OAuth routes are found by their names (`mcp.oauth.{client}.callback`...) through `client::oauth::routes::url`, and the callback handler gets an `OAuthCallback` instead of container-injected parameters.
+- `McpConfig::clients` has no example clients; PHP's published `config/mcp.php` lists GitHub, Linear, and Playwright.
 
-## Not yet ported (planned for 0.2)
+## Not yet ported
 
-- The MCP **client** (`Mcp::client`, `ClientManager`, HTTP/stdio client transports, response cache, `mcp.clients` config) and its OAuth client (discovery, dynamic registration, PKCE, `oAuthRoutesFor`).
 - OAuth **server** routes (`Mcp::oauthRoutes()`: `.well-known` metadata, dynamic client registration controller, authorize view, `AddAuthorizationFramingHeaders`) — they depend on Laravel Passport, which Laravel Rust doesn't have. The `WWW-Authenticate` challenge is ported.
-- Porting the remainder of the PHP test suite (the port has 38 integration/unit tests plus doctests covering every area; PHP has ~1,100).
+- Porting the remainder of the PHP test suite (the port has 71 integration/unit tests plus doctests covering every area; PHP has ~1,100).
 - Publishing (`vendor:publish` of stubs/views/config).
 
 ## License

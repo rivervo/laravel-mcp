@@ -49,6 +49,7 @@
 //! });
 //! ```
 
+pub mod client;
 pub mod commands;
 mod config;
 pub mod enums;

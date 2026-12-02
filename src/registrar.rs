@@ -102,6 +102,8 @@ impl WebServer {
 pub struct Mcp {
     local: IndexMap<String, Arc<dyn Server>>,
     web: IndexMap<String, WebServer>,
+    clients: IndexMap<String, crate::client::manager::Factory>,
+    oauth: IndexMap<String, crate::client::oauth::OAuthRoutes>,
 }
 
 impl std::fmt::Debug for Mcp {
@@ -179,6 +181,45 @@ impl Mcp {
     /// The web servers.
     pub fn web_servers(&self) -> impl Iterator<Item = &WebServer> {
         self.web.values()
+    }
+
+    /// Registers a named client, built on first use: `Mcp::registerClient($name, $factory)`.
+    pub fn register_client<C: Into<crate::client::manager::AnyClient>>(
+        &mut self,
+        name: &str,
+        factory: impl Fn() -> C + Send + Sync + 'static,
+    ) -> &mut Self {
+        self.clients.insert(name.to_owned(), Arc::new(move || factory().into()));
+        self
+    }
+
+    /// The registered client factories.
+    pub(crate) fn client_factories(&self) -> impl Iterator<Item = (&String, &crate::client::manager::Factory)> {
+        self.clients.iter()
+    }
+
+    /// Registers the OAuth routes of a named web client: `GET /mcp/{client}/connect` sends the
+    /// user to the authorization server, `GET /mcp/oauth/{client}/callback` exchanges the code and
+    /// calls `handler`, and `GET /mcp/oauth/{client}/client-metadata.json` serves the client ID
+    /// metadata document: `Mcp::oAuthRoutesFor($client, $handler)`.
+    ///
+    /// The handler stores the tokens. Without a response of its own, the user goes back to where
+    /// they came from, or to `/`.
+    pub fn oauth_routes_for<F, Fut>(&mut self, client: &str, handler: F) -> &mut crate::client::oauth::OAuthRoutes
+    where
+        F: Fn(crate::client::oauth::OAuthCallback) -> Fut + Send + Sync + 'static,
+        Fut: Future<Output = laravel::Result<Option<laravel::http::Response>>> + Send + 'static,
+    {
+        self.oauth.insert(
+            client.to_owned(),
+            crate::client::oauth::OAuthRoutes::new(client, handler),
+        );
+        self.oauth.get_mut(client).expect("the routes were just added")
+    }
+
+    /// The OAuth routes.
+    pub(crate) fn oauth_routes(&self) -> impl Iterator<Item = &crate::client::oauth::OAuthRoutes> {
+        self.oauth.values()
     }
 }
 

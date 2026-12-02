@@ -14,7 +14,7 @@ use laravel::config::Section;
 ///     config.section_mut::<McpConfig>().allowed_origins = vec!["https://app.example.com".into()];
 /// });
 /// ```
-#[derive(Debug, Clone, PartialEq, Eq, Section)]
+#[derive(Debug, Clone, PartialEq, Section)]
 pub struct McpConfig {
     /// Origins that may call web servers besides the application's own URL and loopback hosts.
     /// `*` allows every origin (`mcp.allowed_origins`).
@@ -27,6 +27,8 @@ pub struct McpConfig {
     /// (`mcp.tool_search.max_output_bytes`).
     #[env("MCP_TOOL_SEARCH_MAX_OUTPUT_BYTES", default = 65_536)]
     pub tool_search_max_output_bytes: usize,
+    /// The named clients (`mcp.clients`), by name.
+    pub clients: indexmap::IndexMap<String, crate::client::ClientConfig>,
 }
 
 /// The application's MCP settings, or the defaults outside an application.
@@ -36,6 +38,7 @@ pub(crate) fn current() -> McpConfig {
             allowed_origins: Vec::new(),
             tool_search_max_tool_calls: 10,
             tool_search_max_output_bytes: 65_536,
+            clients: indexmap::IndexMap::new(),
         };
     }
 
@@ -46,6 +49,7 @@ pub(crate) fn current() -> McpConfig {
             allowed_origins: Vec::new(),
             tool_search_max_tool_calls: 10,
             tool_search_max_output_bytes: 65_536,
+            clients: indexmap::IndexMap::new(),
         })
 }
 

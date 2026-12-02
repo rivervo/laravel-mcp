@@ -1434,10 +1434,11 @@ dependencies = [
 
 [[package]]
 name = "laravel-mcp"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "base64 0.22.1",
  "futures-util",
+ "getrandom 0.4.3",
  "hex",
  "indexmap",
  "laravel-rust",
@@ -1446,8 +1447,10 @@ dependencies = [
  "serde",
  "serde_json",
  "serde_norway",
+ "sha1",
  "sha2",
  "tokio",
+ "tracing",
 ]
 
 [[package]]

@@ -78,6 +78,31 @@ impl ServiceProvider for McpServiceProvider {
             .namespace("mcp", laravel::embed!("resources/views"))
             .share("mcp_sdk", crate::server::ui::MCP_SDK);
 
+        let oauth: Vec<_> = registry.oauth_routes().cloned().collect();
+        let (session, plain): (Vec<_>, Vec<_>) = oauth
+            .into_iter()
+            .partition(crate::client::oauth::OAuthRoutes::in_web_group);
+        let metadata: Vec<_> = session.iter().chain(plain.iter()).cloned().collect();
+        app.routing().web(move |route| {
+            for routes in &session {
+                routes.register_session_routes(route);
+            }
+        });
+        app.routing().routes(move |route| {
+            for routes in &plain {
+                routes.register_session_routes(route);
+            }
+            for routes in &metadata {
+                routes.register_metadata_route(route);
+            }
+        });
+
+        let clients = crate::client::ClientManager::default();
+        for (name, factory) in registry.client_factories() {
+            clients.register_factory(name, factory.clone());
+        }
+        app.instance(clients);
+
         app.instance(registry);
         app.discover(env!("CARGO_CRATE_NAME"));
     }
