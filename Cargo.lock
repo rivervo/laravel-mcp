@@ -226,12 +226,6 @@ dependencies = [
 
 [[package]]
 name = "base64"
-version = "0.22.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "72b3254f16251a8381aa12e40e3c4d2f0199f8c6508fbecb9d91f575e0fbb8c6"
-
-[[package]]
-name = "base64"
 version = "0.23.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ac07cdecf99051d9a5238b80f35af32cdeba5b336e55d957b318b50137e18da5"
@@ -242,7 +236,7 @@ version = "0.19.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "a0cd0bd35a28836d528d2b58ad499bc3c5641d59379421b1be9eeb0c2f2b912a"
 dependencies = [
- "base64 0.23.1",
+ "base64",
  "blowfish",
  "getrandom 0.4.3",
  "subtle",
@@ -1006,7 +1000,7 @@ version = "0.1.21"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ddc03d96684f9226b8a787cdb71488417b53ab5ea8fdb1dac946cb9431cc8bff"
 dependencies = [
- "base64 0.23.1",
+ "base64",
  "bytes",
  "futures-channel",
  "futures-util",
@@ -1436,7 +1430,7 @@ dependencies = [
 name = "laravel-mcp"
 version = "0.2.0"
 dependencies = [
- "base64 0.22.1",
+ "base64",
  "futures-util",
  "getrandom 0.4.3",
  "hex",
@@ -1461,7 +1455,7 @@ checksum = "720eb3a3e71c72853c23465cfdd6f479f707efaa06df2cc2b9d43393e6111bca"
 dependencies = [
  "anyhow",
  "axum",
- "base64 0.23.1",
+ "base64",
  "bcrypt",
  "bytes",
  "clap",
@@ -1547,7 +1541,7 @@ version = "0.1.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c0fb77552818ec53d1a33c212de2c1e29727b646a4ceb2073d8ec49d0b60cc1b"
 dependencies = [
- "base64 0.23.1",
+ "base64",
  "bytes",
  "futures-util",
  "http",
@@ -1603,7 +1597,7 @@ dependencies = [
  "async-stream",
  "axum-core",
  "backtrace",
- "base64 0.23.1",
+ "base64",
  "bcrypt",
  "bigdecimal",
  "bytes",
@@ -1646,7 +1640,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ecd31d236f9e0136bee850a923e85248e806d5cc4463a7c160094a33a908d1ca"
 dependencies = [
  "anyhow",
- "base64 0.23.1",
+ "base64",
  "bigdecimal",
  "futures-util",
  "getrandom 0.4.3",
@@ -1732,7 +1726,7 @@ dependencies = [
  "async-stream",
  "axum",
  "backtrace",
- "base64 0.23.1",
+ "base64",
  "bytes",
  "cap-std",
  "cookie",
@@ -1826,7 +1820,7 @@ checksum = "50a290f1413d63d5f0fc51a60c91e55d0b19209c89d85c1199ec6db2ee64874a"
 dependencies = [
  "anyhow",
  "axum",
- "base64 0.23.1",
+ "base64",
  "bytes",
  "futures-util",
  "hmac",
@@ -2428,7 +2422,7 @@ version = "0.13.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "16a1cfa75cc186dd73d5818e510e042e40927bccc9c236b061cea97e1eb08029"
 dependencies = [
- "base64 0.23.1",
+ "base64",
  "bytes",
  "futures-core",
  "futures-util",
