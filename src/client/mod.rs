@@ -16,7 +16,7 @@
 //! ```
 //!
 //! Named clients come from the `mcp.clients` configuration or [`Mcp::register_client`](crate::Mcp::register_client),
-//! and are shared: [`client`](crate::client::client)`("github")`.
+//! and are shared: [`client`]`("github")`.
 
 mod cache;
 pub mod error;
