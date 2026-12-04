@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.0 — 2026-12-04
+
+- Requires laravel-rust 0.2 (`laravel-rust = "0.2"`). This crate doesn't declare migrations, so `migrations!` moving to module level in 0.2 needs no change here; applications follow the [laravel-rust upgrade guide](https://github.com/laravel/rust-framework/blob/v0.2.0/docs/upgrade.md).
+- Dependencies: base64 0.23.
+
 ## 0.2.0
 
 - The MCP client: `Client::web` (streamable HTTP, with SSE, sessions, tokens and headers) and `Client::local` (stdio), version negotiation with `server/discover` and the `initialize` fallback, tools, prompts and resources with pagination, tool filters, the response cache, recipes, and named clients from `McpConfig::clients` or `Mcp::register_client`.
