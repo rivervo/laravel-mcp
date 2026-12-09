@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.0 — 2026-12-09
+
+- Requires laravel-rust 0.3 (`laravel-rust = "0.3"`; unified database API without sqlx, CSRF mismatches answered with 403). The crate uses none of the changed APIs, so nothing else changes for it; applications follow the [laravel-rust upgrade guide](https://github.com/laravel/rust-framework/blob/v0.3.0/docs/upgrade.md).
+
 ## 0.3.0 — 2026-12-04
 
 - Requires laravel-rust 0.2 (`laravel-rust = "0.2"`). This crate doesn't declare migrations, so `migrations!` moving to module level in 0.2 needs no change here; applications follow the [laravel-rust upgrade guide](https://github.com/laravel/rust-framework/blob/v0.2.0/docs/upgrade.md).

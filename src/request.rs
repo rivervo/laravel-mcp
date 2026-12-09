@@ -4,6 +4,7 @@ use std::any::Any;
 use std::sync::Arc;
 
 use laravel::auth::{Auth, Authenticatable};
+use laravel::axum::extract::FromRequestParts;
 use laravel::axum::http::request::Parts;
 use laravel::validation::{InvalidInput, Rules, Validate, ValidationError};
 use serde::de::DeserializeOwned;
@@ -292,7 +293,12 @@ impl Request {
     pub async fn user<U: Authenticatable>(&self) -> laravel::Result<Option<U>> {
         match &self.identity {
             Identity::None => Ok(None),
-            Identity::Http(parts) => Auth::<U>::of(parts).await?.user().await,
+            Identity::Http(parts) => {
+                // `Auth` is the route's extractor; the cache in the request's extensions is shared
+                // by the clone, so guards resolved earlier in the request are reused.
+                let mut parts = Parts::clone(parts);
+                Auth::<U>::from_request_parts(&mut parts, &()).await?.user().await
+            }
             Identity::User(user) => Ok(user.downcast_ref::<U>().cloned()),
         }
     }
