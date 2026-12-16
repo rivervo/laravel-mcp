@@ -288,7 +288,7 @@ impl laravel::auth::Authenticatable for User {
 impl laravel::auth::RequestGuard for NoTokens {
     type User = User;
 
-    async fn user(&self, _request: &laravel::http::Request) -> laravel::Result<Option<User>> {
+    async fn user(&self, _request: &mut laravel::http::Request) -> laravel::Result<Option<User>> {
         Ok(None)
     }
 }
