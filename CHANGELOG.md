@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Requires laravel-rust 0.5 (`laravel-rust = "0.5"`). The crate uses none of the APIs 0.5 changed (job dispatch results, `retry_on_lost_connection`, `config::app::App`), so its code doesn't change. Applications on laravel-rust 0.4 keep using 0.5.x. Applications follow the [laravel-rust upgrade guide](https://github.com/laravel/rust-framework/blob/v0.5.0/docs/upgrade.md).
+
 ## 0.5.0 — 2026-12-17
 
 - Requires laravel-rust 0.4 (`laravel-rust = "0.4"`). The library uses none of the APIs 0.4 changed, so its code doesn't change; the tests' request guard takes `&mut Request`, as `RequestGuard::user` now does. Support for laravel-rust 0.4 by @MElkmeshi (#4). Applications follow the [laravel-rust upgrade guide](https://github.com/laravel/rust-framework/blob/v0.4.0/docs/upgrade.md).
