@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Requires laravel-rust 0.7 (`laravel-rust = "0.7"`). The crate uses none of the APIs 0.6 and 0.7 changed, so its code doesn't change. Applications on laravel-rust 0.5 keep using 0.6.x. Applications follow the [laravel-rust upgrade guide](https://github.com/laravel/rust-framework/blob/v0.7.0/docs/upgrade.md).
+
 ## 0.6.0 — 2026-12-24
 
 - Requires laravel-rust 0.5 (`laravel-rust = "0.5"`). The crate uses none of the APIs 0.5 changed (job dispatch results, `retry_on_lost_connection`, `config::app::App`), so its code doesn't change. Applications on laravel-rust 0.4 keep using 0.5.x. Support for laravel-rust 0.5 by @tpharaoh (#5). Applications follow the [laravel-rust upgrade guide](https://github.com/laravel/rust-framework/blob/v0.5.0/docs/upgrade.md).
