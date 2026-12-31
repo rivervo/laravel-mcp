@@ -198,6 +198,38 @@ impl Tools {
         self.0.push(ToolEntry::Search(tools.0));
         self
     }
+
+    /// How many tools `tools/list` returns when each of them registers. A [search](Tools::search)
+    /// catalog counts as its two tools, `search_tools` and `execute_tools`.
+    ///
+    /// A test can check with it that `tools/list` leaves none of a server's tools out:
+    ///
+    /// ```
+    /// # use laravel_mcp::server::{Server, Tools};
+    /// # struct WeatherServer;
+    /// # impl Server for WeatherServer {}
+    /// # let listed = 0;
+    /// let mut tools = Tools::default();
+    /// WeatherServer.tools(&mut tools);
+    ///
+    /// assert_eq!(listed, tools.len());
+    /// ```
+    #[must_use]
+    pub fn len(&self) -> usize {
+        self.0
+            .iter()
+            .map(|entry| match entry {
+                ToolEntry::Tool(_) => 1,
+                ToolEntry::Search(_) => 2,
+            })
+            .sum()
+    }
+
+    /// Whether the server offers no tools.
+    #[must_use]
+    pub fn is_empty(&self) -> bool {
+        self.0.is_empty()
+    }
 }
 
 /// The tools of a [tool search](Tools::search) catalog.
