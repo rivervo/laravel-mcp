@@ -2,7 +2,8 @@ mod common;
 
 use common::{ExampleServer, SearchServer, SkillsServer, protocol_meta};
 use laravel::testing::prelude::*;
-use laravel_mcp::server::{Origin, RunningServer, Server};
+use laravel_mcp::server::{Origin, RunningServer, Server, Tools};
+use laravel_mcp::{Reply, Request, Response, Tool};
 use serde_json::{Value, json};
 
 async fn send(server: impl Server, message: Value) -> Vec<Value> {
@@ -531,6 +532,64 @@ async fn it_offers_skills_through_the_extension_and_as_resources(_app: Applicati
 
     let no_extension = &send(ExampleServer, request(5, "server/discover", json!({}))).await[0];
     assert!(no_extension["result"]["capabilities"].get("extensions").is_none());
+}
+
+/// A tool with a name of its own.
+struct NumberedTool(usize);
+
+impl Tool for NumberedTool {
+    fn name(&self) -> String {
+        format!("tool-{}", self.0)
+    }
+
+    async fn handle(&self, _request: Request) -> laravel::Result<Reply> {
+        Ok(Response::text("Done").into())
+    }
+}
+
+/// A server with more tools than the default page, listed on one page.
+struct OnePageServer;
+
+impl Server for OnePageServer {
+    fn tools(&self, tools: &mut Tools) {
+        for number in 0..20 {
+            tools.add(NumberedTool(number));
+        }
+        tools.search(|catalog| {
+            catalog
+                .add(NumberedTool(20))
+                .add(NumberedTool(21))
+                .add(NumberedTool(22));
+        });
+    }
+
+    fn default_pagination_length(&self) -> usize {
+        self.max_pagination_length()
+    }
+}
+
+#[laravel::test(app = common::create)]
+async fn it_counts_the_tools_that_a_list_returns(_app: Application) {
+    let response = &send(OnePageServer, request(1, "tools/list", json!({}))).await[0];
+
+    let mut tools = Tools::default();
+    OnePageServer.tools(&mut tools);
+
+    // The catalog is its two tools, whatever it holds.
+    assert_eq!(tools.len(), 22);
+    assert_eq!(response["result"]["tools"].as_array().unwrap().len(), tools.len());
+    assert!(response["result"].get("nextCursor").is_none());
+}
+
+#[test]
+fn it_tells_whether_a_server_has_tools() {
+    let mut tools = Tools::default();
+    assert!(tools.is_empty());
+    assert_eq!(tools.len(), 0);
+
+    tools.add(NumberedTool(0));
+    assert!(!tools.is_empty());
+    assert_eq!(tools.len(), 1);
 }
 
 #[laravel::test(app = common::create)]
